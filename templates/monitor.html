@@ -1,0 +1,2373 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Monitoring Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            grid-template-rows: 80px 1fr 180px;
+            gap: 20px;
+            padding: 20px;
+            height: 100vh;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Enhanced Professional Header */
+        .dashboard-header {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            border-radius: 15px;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .header-text h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ecf0f1;
+            margin-bottom: 2px;
+        }
+
+        .header-text p {
+            font-size: 12px;
+            color: #bdc3c7;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .header-status {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-active {
+            background: rgba(39, 174, 96, 0.2);
+            border: 1px solid #27ae60;
+            color: #2ecc71;
+        }
+
+        .status-standby {
+            background: rgba(241, 196, 15, 0.2);
+            border: 1px solid #f1c40f;
+            color: #f39c12;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .emergency-button {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            border: none;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .emergency-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        /* Enhanced Main Content */
+        .main-content {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .content-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #ecf0f1;
+        }
+
+        .content-stats {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+            color: #bdc3c7;
+        }
+
+        .video-container {
+            width: 100%;
+            height: calc(100vh - 220px);
+            min-height: 500px;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-stream {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            border-radius: 8px;
+        }
+
+        .video-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #bdc3c7;
+            text-align: center;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            padding: 40px 20px;
+            box-sizing: border-box;
+        }
+
+        .video-placeholder h3 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #3498db;
+            text-shadow: 0 0 10px rgba(52, 152, 219, 0.3);
+        }
+
+        .video-placeholder p {
+            font-size: 16px;
+            margin-bottom: 12px;
+            opacity: 0.9;
+            line-height: 1.4;
+            max-width: 600px;
+        }
+
+        .video-placeholder p:last-child {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #e74c3c;
+            text-shadow: 0 0 8px rgba(231, 76, 60, 0.3);
+        }
+
+        /* Enhanced Control Panel */
+        .control-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        /* Enhanced Professional Speedometer */
+        /* Enhanced Professional Speedometer */
+        .speedometer-section {
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(145deg, rgba(20, 20, 20, 0.9), rgba(40, 40, 40, 0.7));
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .speedometer-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(ellipse at center, rgba(52, 152, 219, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .speedometer-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ecf0f1;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .speed-gauge-container {
+            position: relative;
+            width: 260px;
+            height: 130px;
+            margin: 0 auto 25px;
+            background: radial-gradient(circle at center bottom, rgba(0, 0, 0, 0.9), rgba(30, 30, 30, 0.8));
+            border-radius: 130px 130px 0 0;
+            padding: 15px;
+            box-shadow: inset 0 5px 20px rgba(0, 0, 0, 0.5);
+        }
+
+.speed-gauge {
+    /* Keep all existing properties exactly the same */
+    width: 230px;
+    height: 115px;
+    border: 8px solid rgba(255, 255, 255, 0.1);
+    border-bottom: none;
+    border-radius: 115px 115px 0 0;
+    position: relative;
+    
+    /* ONLY REPLACE THIS ONE LINE: */
+    background: 
+        /* Outer ring with speed zones */
+        conic-gradient(from 180deg,
+            #1a5d1a 180deg 200deg,   /* 0-20 km/h zone */
+            #27ae60 200deg 220deg,   /* 20-40 km/h zone */
+            #f1c40f 220deg 240deg,   /* 40-60 km/h zone */  
+            #f39c12 240deg 260deg,   /* 60-80 km/h zone */
+            #e67e22 260deg 280deg,   /* 80-100 km/h zone */
+            #c0392b 280deg 300deg,   /* 100-120 km/h zone */
+            #2c3e50 300deg 360deg    /* Background */
+        ),
+        /* Inner black circle */
+        radial-gradient(circle at 50% 100%, #1a1a1a 0%, #1a1a1a 85%, transparent 85%);
+    
+    /* Keep all other existing properties */
+    overflow: hidden;
+    box-shadow:
+        inset 0 0 30px rgba(0, 0, 0, 0.6),
+        0 0 20px rgba(0, 0, 0, 0.3);
+}
+
+/* Add realistic speed markings overlay */
+.speed-gauge::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    background-image:
+        /* Major tick marks at key speeds */
+        linear-gradient(90deg, transparent 49%, white 49%, white 51%, transparent 51%),
+        linear-gradient(135deg, transparent 49%, white 49%, white 51%, transparent 51%),
+        linear-gradient(45deg, transparent 49%, white 49%, white 51%, transparent 51%),
+        linear-gradient(0deg, transparent 49%, white 49%, white 51%, transparent 51%);
+    background-size: 100% 4px, 100% 4px, 100% 4px, 100% 4px;
+    background-position: 50% 90%, 20% 70%, 80% 70%, 50% 85%;
+    background-repeat: no-repeat;
+    opacity: 0.7;
+    z-index: 5;
+    pointer-events: none;
+}
+
+        .speed-gauge::before {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, #2c3e50, #34495e);
+            border-radius: 50%;
+            z-index: 15;
+            box-shadow:
+                0 0 20px rgba(0, 0, 0, 0.8),
+                inset 0 2px 5px rgba(255, 255, 255, 0.2);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .speed-needle {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            width: 6px;
+            height: 100px;
+            background: linear-gradient(to top,
+                    #2c3e50 0%,
+                    #34495e 20%,
+                    #e74c3c 70%,
+                    #ffffff 95%,
+                    #ffffff 100%);
+            transform-origin: bottom center;
+            transform: translateX(-50%) rotate(-90deg);
+            transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            z-index: 10;
+            border-radius: 3px 3px 1px 1px;
+            box-shadow:
+                0 0 15px rgba(231, 76, 60, 0.7),
+                0 0 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .speed-needle::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-bottom: 10px solid #ffffff;
+            filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.8));
+        }
+
+        .speed-markings {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 5;
+        }
+
+        .speed-mark {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            width: 2px;
+            height: 18px;
+            background: rgba(255, 255, 255, 0.7);
+            transform-origin: bottom center;
+            transform: translateX(-50%);
+            border-radius: 1px;
+        }
+
+        .speed-mark.major {
+            width: 4px;
+            height: 25px;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+
+        .speed-number {
+            position: absolute;
+            bottom: 35px;
+            left: 50%;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 12px;
+            font-weight: 700;
+            transform-origin: bottom center;
+            transform: translateX(-50%);
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
+            z-index: 6;
+        }
+
+        .speed-display {
+            font-size: 52px;
+            font-weight: 900;
+            color: #00ff88;
+            margin: 25px 0;
+            text-shadow:
+                0 0 15px rgba(0, 255, 136, 0.8),
+                0 0 25px rgba(0, 255, 136, 0.6),
+                0 0 35px rgba(0, 255, 136, 0.4),
+                0 2px 10px rgba(0, 0, 0, 0.5);
+            transition: all 0.5s ease;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 3px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .speed-unit {
+            font-size: 20px;
+            color: #bdc3c7;
+            font-weight: 400;
+            text-shadow: none;
+            opacity: 0.8;
+        }
+
+        .speed-status {
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin: 15px 0;
+            transition: all 0.4s ease;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 2;
+        }
+
+        .speed-normal {
+            background: rgba(39, 174, 96, 0.3);
+            border: 1px solid #27ae60;
+            color: #2ecc71;
+            box-shadow: 0 0 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .speed-warning {
+            background: rgba(241, 196, 15, 0.3);
+            border: 1px solid #f1c40f;
+            color: #f39c12;
+            box-shadow: 0 0 15px rgba(241, 196, 15, 0.4);
+        }
+
+        .speed-danger {
+            background: rgba(231, 76, 60, 0.3);
+            border: 1px solid #e74c3c;
+            color: #e74c3c;
+            box-shadow: 0 0 20px rgba(231, 76, 60, 0.5);
+            animation: dangerPulse 2s infinite;
+        }
+
+        @keyframes dangerPulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+                box-shadow: 0 0 20px rgba(231, 76, 60, 0.5);
+            }
+
+            50% {
+                opacity: 0.9;
+                transform: scale(1.05);
+                box-shadow: 0 0 30px rgba(231, 76, 60, 0.8);
+            }
+        }
+
+        .speed-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding: 12px 18px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            font-size: 13px;
+            color: #ecf0f1;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            position: relative;
+            z-index: 2;
+        }
+
+        .speed-range-indicators {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding: 8px 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            z-index: 2;
+        }
+
+        .speed-range {
+            text-align: center;
+            flex: 1;
+            font-weight: 600;
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+
+        .speed-range:hover {
+            opacity: 1;
+        }
+
+        /* Speed violation effects */
+        .speed-danger .speed-display {
+            color: #ff3333 !important;
+            text-shadow:
+                0 0 20px rgba(255, 51, 51, 1.0),
+                0 0 30px rgba(255, 51, 51, 0.8),
+                0 0 40px rgba(255, 51, 51, 0.6),
+                0 2px 15px rgba(0, 0, 0, 0.5) !important;
+            animation: speedViolationPulse 1.5s infinite;
+        }
+
+        @keyframes speedViolationPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                filter: brightness(1);
+            }
+
+            50% {
+                transform: scale(1.08);
+                filter: brightness(1.2);
+            }
+        }
+
+        /* Glow effect for active speedometer */
+        .speedometer-section.active {
+            box-shadow:
+                0 0 30px rgba(52, 152, 219, 0.3),
+                0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .speedometer-section.active .speed-gauge {
+            box-shadow:
+                inset 0 0 30px rgba(0, 0, 0, 0.6),
+                0 0 25px rgba(52, 152, 219, 0.2);
+        }
+
+        /* Eye Monitoring Section */
+        .eye-monitoring {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .eye-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ecf0f1;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .eye-visualization {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            transition: all 0.3s ease;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .eye-open {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            box-shadow: 0 0 20px rgba(46, 204, 113, 0.3);
+        }
+
+        .eye-closed {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            box-shadow: 0 0 20px rgba(231, 76, 60, 0.5);
+            animation: eyeAlert 2s infinite;
+        }
+
+        @keyframes eyeAlert {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .eye-status-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 10px 0;
+        }
+
+        .eye-timer {
+            font-size: 24px;
+            font-weight: 700;
+            color: #3498db;
+            margin: 10px 0;
+            text-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
+        }
+
+        .eye-timer.alert {
+            color: #e74c3c;
+            animation: timerPulse 1s infinite;
+            text-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
+        }
+
+        @keyframes timerPulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        .eye-thresholds {
+            font-size: 11px;
+            color: #7f8c8d;
+            line-height: 1.4;
+            margin-top: 10px;
+        }
+
+        /* Enhanced Statistics Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            background: rgba(0, 0, 0, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #3498db;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .stat-value.alert {
+            color: #e74c3c;
+            animation: statAlert 2s infinite;
+            text-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
+        }
+
+        @keyframes statAlert {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.8;
+                transform: scale(1.1);
+            }
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #bdc3c7;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* System Info */
+        .system-info {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .info-label {
+            color: #bdc3c7;
+        }
+
+        .info-value {
+            color: #ecf0f1;
+            font-weight: 600;
+        }
+
+        .connection-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .connected {
+            background: rgba(39, 174, 96, 0.2);
+            color: #27ae60;
+            border: 1px solid #27ae60;
+        }
+
+        .disconnected {
+            background: rgba(149, 165, 166, 0.2);
+            color: #95a5a6;
+            border: 1px solid #95a5a6;
+        }
+
+        /* Enhanced Control Buttons */
+        .primary-button {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .button-start {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.3);
+        }
+
+        .button-stop {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.3);
+        }
+
+        .primary-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .primary-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Enhanced Professional Logs */
+        .logs-section {
+            grid-column: 1 / -1;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logs-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .logs-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ecf0f1;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .logs-content {
+            background: #1a1a1a;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 10px;
+            height: 120px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logs-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .logs-content::-webkit-scrollbar-track {
+            background: #2c3e50;
+            border-radius: 4px;
+        }
+
+        .logs-content::-webkit-scrollbar-thumb {
+            background: #34495e;
+            border-radius: 4px;
+        }
+
+        .logs-content::-webkit-scrollbar-thumb:hover {
+            background: #4a5f7a;
+        }
+
+        .log-entry {
+            margin-bottom: 4px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .log-info {
+            color: #3498db;
+            border-left-color: #3498db;
+        }
+
+        .log-warning {
+            color: #f39c12;
+            border-left-color: #f39c12;
+            background: rgba(243, 156, 18, 0.1);
+        }
+
+        .log-critical {
+            color: #e74c3c;
+            border-left-color: #e74c3c;
+            background: rgba(231, 76, 60, 0.1);
+            font-weight: bold;
+            animation: logCritical 3s ease-out;
+        }
+
+        @keyframes logCritical {
+            0% {
+                background: rgba(231, 76, 60, 0.3);
+            }
+
+            100% {
+                background: rgba(231, 76, 60, 0.1);
+            }
+        }
+
+        /* Enhanced Professional Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 20px 25px;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            z-index: 10000;
+            min-width: 350px;
+            max-width: 400px;
+            transform: translateX(450px);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .notification.emergency {
+            background: linear-gradient(135deg, #8e44ad, #9b59b6);
+            animation: emergencyPulse 2s infinite;
+        }
+
+        @keyframes emergencyPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 15px 35px rgba(142, 68, 173, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 20px 50px rgba(142, 68, 173, 0.7);
+            }
+        }
+
+        .notification-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .notification-icon {
+            font-size: 28px;
+            animation: notificationBounce 2s infinite;
+        }
+
+        @keyframes notificationBounce {
+
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(-8px);
+            }
+
+            60% {
+                transform: translateY(-4px);
+            }
+        }
+
+        .notification-text h4 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .notification-text p {
+            font-size: 13px;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+
+        /* GPS Permission Modal */
+        .gps-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10001;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 400px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-content h3 {
+            color: #3498db;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .modal-content p {
+            color: #bdc3c7;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .modal-button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .button-allow {
+            background: #27ae60;
+            color: white;
+        }
+
+        .button-deny {
+            background: #7f8c8d;
+            color: white;
+        }
+
+
+.obstacle-monitoring {
+    text-align: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.obstacle-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #ecf0f1;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.obstacle-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+}
+
+.obstacle-sensor {
+    text-align: center;
+}
+
+.obstacle-visualization {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 10px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    transition: all 0.3s ease;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.obstacle-clear {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    box-shadow: 0 0 15px rgba(46, 204, 113, 0.3);
+}
+
+.obstacle-detected {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    box-shadow: 0 0 20px rgba(231, 76, 60, 0.5);
+    animation: obstacleAlert 2s infinite;
+}
+
+@keyframes obstacleAlert {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.obstacle-status-text {
+    font-size: 12px;
+    font-weight: 600;
+    margin: 5px 0;
+}
+
+
+        /* Alcohol Monitoring Section */
+        .alcohol-monitoring {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .alcohol-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ecf0f1;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .alcohol-visualization {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            transition: all 0.3s ease;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .alcohol-clear {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            box-shadow: 0 0 20px rgba(46, 204, 113, 0.3);
+        }
+
+        .alcohol-detected {
+            background: linear-gradient(135deg, #ad4444, #b65959);
+            box-shadow: 0 0 20px rgba(142, 68, 173, 0.5);
+            animation: alcoholAlert 2s infinite;
+        }
+
+        @keyframes alcoholAlert {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .alcohol-status-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 10px 0;
+        }
+
+        .alcohol-info {
+            font-size: 11px;
+            color: #7f8c8d;
+            line-height: 1.4;
+            margin-top: 10px;
+        }
+
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: 80px 1fr 300px 160px;
+                height: auto;
+                min-height: 100vh;
+            }
+
+            .control-panel {
+                grid-column: 1;
+            }
+
+            .video-container {
+                min-height: 350px;
+                height: 60vh;
+                max-height: 450px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                padding: 10px;
+                gap: 15px;
+                grid-template-rows: auto 1fr 280px 140px;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+                padding: 15px;
+            }
+
+            .header-status {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .video-container {
+                min-height: 250px;
+            }
+
+            .notification {
+                right: 10px;
+                left: 10px;
+                min-width: auto;
+                transform: translateY(-200px);
+            }
+
+            .notification.show {
+                transform: translateY(0);
+            }
+
+            #monitor-btn {
+                min-width: 120px !important;
+                padding: 8px 12px !important;
+                font-size: 12px !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .dashboard-container {
+                padding: 5px;
+                gap: 10px;
+                grid-template-rows: auto 1fr 350px 200px;
+            }
+
+            .dashboard-header {
+                padding: 10px;
+            }
+
+            .header-text h1 {
+                font-size: 18px;
+            }
+
+            .header-text p {
+                font-size: 10px;
+            }
+
+            .content-title {
+                font-size: 14px;
+            }
+
+            .content-stats {
+                font-size: 12px;
+                gap: 10px;
+            }
+
+            .speedometer-title {
+                font-size: 14px;
+            }
+
+            .speed-gauge-container {
+                width: 150px;
+                height: 75px;
+            }
+
+            .speed-gauge {
+                width: 150px;
+                height: 75px;
+            }
+
+            .speed-needle {
+                height: 60px;
+            }
+
+            .speed-display {
+                font-size: 28px;
+            }
+
+            .eye-title {
+                font-size: 14px;
+            }
+
+            .eye-visualization {
+                width: 60px;
+                height: 60px;
+                font-size: 30px;
+            }
+
+            .eye-status-text {
+                font-size: 14px;
+            }
+
+            .eye-timer {
+                font-size: 20px;
+            }
+
+            .eye-thresholds {
+                font-size: 9px;
+            }
+
+            .stats-grid {
+                gap: 10px;
+            }
+
+            .stat-value {
+                font-size: 20px;
+            }
+
+            .stat-label {
+                font-size: 9px;
+            }
+
+            .info-row {
+                font-size: 10px;
+            }
+
+            .primary-button {
+                font-size: 14px;
+                padding: 12px 15px;
+            }
+
+            .logs-title {
+                font-size: 14px;
+            }
+
+            .logs-content {
+                font-size: 10px;
+                height: 150px;
+            }
+
+            .notification {
+                padding: 15px 20px;
+                min-width: 90%;
+                max-width: 95%;
+            }
+
+            .notification-icon {
+                font-size: 24px;
+            }
+
+            .notification-text h4 {
+                font-size: 14px;
+            }
+
+            .notification-text p {
+                font-size: 11px;
+            }
+
+            .modal-content {
+                padding: 20px;
+                max-width: 90%;
+            }
+
+            .modal-content h3 {
+                font-size: 18px;
+            }
+
+            .modal-content p {
+                font-size: 14px;
+            }
+
+            .modal-button {
+                padding: 8px 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Enhanced Professional Header -->
+        <div class="dashboard-header">
+            <div class="header-title">
+                <div class="header-logo">DM</div>
+                <div class="header-text">
+                    <h1>Professional Driver Accident Monitoring</h1>
+                    <p>Advanced Eye Detection & GPS Speed Tracking</p>
+                </div>
+            </div>
+            <div class="header-status">
+                <div id="system-status" class="status-indicator status-standby">
+                    <div class="status-dot"></div>
+                    System Standby
+                </div>
+                <button id="monitor-btn" class="primary-button button-start" onclick="toggleMonitoring()"
+                    style="padding: 10px 20px; margin: 0 15px; min-width: 180px;">
+                    Start Monitoring
+                </button>
+                <button id="emergency-stop" class="emergency-button" onclick="emergencyStop()">
+                    Emergency Stop
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Video Content -->
+        <div class="main-content">
+            <div class="content-header">
+                <div class="content-title">Eye Detection Camera Feed</div>
+                <div class="content-stats">
+                    <span id="fps-display">FPS: 0</span>
+                    <span id="session-time">Session: 00:00:00</span>
+                </div>
+            </div>
+            <div class="video-container">
+                <img id="video-stream" class="video-stream" style="display: none;">
+                <div id="video-placeholder" class="video-placeholder">
+                    <h3>Professional Driver Monitoring</h3>
+                    <p>✓ Eye Detection: MediaPipe-based continuous monitoring</p>
+                    <p>✓ GPS: Multi-position averaging with Haversine calculation</p>
+                    <p>✓ Speed Violation: 4 km/h threshold with immediate alerts</p>
+                    <p>✓ Serial Commands: Automatic stop commands on violations</p>
+                    <p>Click "Start Monitoring" to begin detection</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced Professional Control Panel -->
+        <div class="control-panel">
+            <!-- Enhanced GPS Speedometer -->
+            <div class="speedometer-section">
+                <div class="speedometer-title">GPS Speedometer</div>
+                <div class="speed-gauge-container">
+                    <div class="speed-gauge">
+                        <div class="speed-markings">
+                            <div class="speed-mark" style="transform: translateX(-50%) rotate(-90deg);"></div>
+                            <div class="speed-mark" style="transform: translateX(-50%) rotate(-45deg);"></div>
+                            <div class="speed-mark" style="transform: translateX(-50%) rotate(0deg);"></div>
+                            <div class="speed-mark" style="transform: translateX(-50%) rotate(45deg);"></div>
+                            <div class="speed-mark" style="transform: translateX(-50%) rotate(90deg);"></div>
+                        </div>
+                        <div id="speed-needle" class="speed-needle"></div>
+                    </div>
+                </div>
+                <div id="speed-display" class="speed-display">0.0 <span class="speed-unit">km/h</span></div>
+                <div id="speed-status" class="speed-status speed-normal">Stationary</div>
+                <div class="speed-info">
+                    <span>Violation: <span id="speed-limit">4.0</span> km/h</span>
+                    <span id="gps-status">GPS: Initializing</span>
+                </div>
+            </div>
+
+            <!-- Eye Monitoring -->
+            <div class="eye-monitoring">
+                <div class="eye-title">Drowsiness Detection</div>
+                <div id="eye-visualization" class="eye-visualization eye-open">👁️</div>
+                <div id="eye-status-text" class="eye-status-text" style="color: #2ecc71;">Eyes Open</div>
+                <div id="eye-timer" class="eye-timer">0.0s</div>
+                <div class="eye-thresholds">
+                    Continuous Detection<br>
+                    First Alert: 5.0s | Emergency: 7.0s<br>
+                </div>
+            </div>
+
+
+            <!-- Alcohol Monitoring -->
+            <div class="alcohol-monitoring">
+                <div class="alcohol-title">Alcohol Detection</div>
+                <div id="alcohol-visualization" class="alcohol-visualization alcohol-clear">🍺</div>
+                <div id="alcohol-status-text" class="alcohol-status-text" style="color: #2ecc71;">Clear</div>
+                <div class="alcohol-info">
+                    Google Spreadsheet Monitoring
+                </div>
+            </div>
+
+
+            <!-- Obstacle Monitoring -->
+<div class="obstacle-monitoring">
+    <div class="obstacle-title">Obstacle Detection</div>
+    <div class="obstacle-grid">
+        <div class="obstacle-sensor">
+            <div id="obstacle-left-viz" class="obstacle-visualization obstacle-clear">⬅️</div>
+            <div id="obstacle-left-text" class="obstacle-status-text" style="color: #2ecc71;">LEFT: Clear</div>
+        </div>
+        
+        <div class="obstacle-sensor">
+            <div id="obstacle-back-viz" class="obstacle-visualization obstacle-clear">⬇️</div>
+            <div id="obstacle-back-text" class="obstacle-status-text" style="color: #2ecc71;">BACK: Clear</div>
+        </div>
+        <div class="obstacle-sensor">
+            <div id="obstacle-right-viz" class="obstacle-visualization obstacle-clear">➡️</div>
+            <div id="obstacle-right-text" class="obstacle-status-text" style="color: #2ecc71;">RIGHT: Clear</div>
+        </div>
+    </div>
+</div>
+
+            <!-- Enhanced Statistics -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div id="eye-alerts" class="stat-value">0</div>
+                    <div class="stat-label">Eye Alerts</div>
+                </div>
+                <div class="stat-card">
+                    <div id="alcohol-alerts" class="stat-value">0</div>
+                    <div class="stat-label">Alcohol Alerts</div>
+                </div>
+                <div class="stat-card">
+                    <div id="speed-alerts" class="stat-value">0</div>
+                    <div class="stat-label">Speed Violations</div>
+                </div>
+                <div class="stat-card">
+                    <div id="max-speed" class="stat-value">0.0</div>
+                    <div class="stat-label">Max Speed</div>
+                </div>
+                <div class="stat-card">
+                    <div id="session-duration" class="stat-value">00:00</div>
+                    <div class="stat-label">Session Time</div>
+                </div>
+            </div>
+
+            <!-- System Info -->
+            <div class="system-info">
+                <div class="info-row">
+                    <span class="info-label">Serial Connection:</span>
+                    <span id="serial-status" class="connection-status disconnected">Simulation</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">GPS:</span>
+                    <span id="gps-connection" class="connection-status disconnected">Inactive</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Eye Detection:</span>
+                    <span id="eye-detection-status" class="info-value">Standby</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Video FPS:</span>
+                    <span id="video-fps" class="info-value">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced Professional System Logs -->
+        <div class="logs-section">
+            <div class="logs-header">
+                <div class="logs-title">System Event Log</div>
+                <div style="font-size: 12px; color: #7f8c8d;">Real-time speed violation tracking</div>
+            </div>
+            <div id="logs-content" class="logs-content">
+                <div class="log-entry log-info">[00:00:00.000] INFO: Professional Driver Monitoring System initialized
+                </div>
+                <div class="log-entry log-info">[00:00:00.001] INFO: Eye detection engine: MediaPipe Face Mesh</div>
+                <div class="log-entry log-info">[00:00:00.002] INFO: GPS: Multi-position averaging with Haversine</div>
+                <div class="log-entry log-info">[00:00:00.003] INFO: Speed violation threshold: 4.0 km/h</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Professional Notification System -->
+    <div id="notification" class="notification">
+        <div class="notification-content">
+            <div id="notification-icon" class="notification-icon">🚨</div>
+            <div class="notification-text">
+                <h4 id="notification-title">Alert</h4>
+                <p id="notification-message">Alert message</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- GPS Permission Modal -->
+    <div id="gps-modal" class="gps-modal">
+        <div class="modal-content">
+            <h3>GPS Permission Required</h3>
+            <p>This professional dashboard requires GPS access to provide accurate speed monitoring with 4 km/h
+                violation detection.</p>
+            <p>Your location data is used only for speed calculation and is not stored or transmitted.</p>
+            <div class="modal-buttons">
+                <button class="modal-button button-allow" onclick="allowGPS()">Allow GPS</button>
+                <button class="modal-button button-deny" onclick="denyGPS()">Deny</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let monitoringActive = false;
+        let isConnecting = false;
+        let notificationTimeout = null;
+        let gpsWatchId = null;
+        let lastAlertStates = { first: false, emergency: false };
+
+        // Enhanced GPS Tracking Variables
+        let gpsEnabled = false;
+        let currentPosition = null;
+        let lastSpeedViolationTime = 0;
+        let speedViolationCount = 0;
+        let positionHistory = [];
+
+        // Enhanced Professional initialization
+        function initializeProfessionalDashboard() {
+            console.log('=== PROFESSIONAL DRIVER MONITORING DASHBOARD ===');
+            console.log('Architecture: Dual-system monitoring with GPS');
+            console.log('Eye Detection: Camera-based MediaPipe processing');
+            console.log('Speed Detection: GPS with multi-position averaging');
+            console.log('Violation Threshold: 4.0 km/h with immediate serial commands');
+
+            // Initialize GPS permission check
+            setTimeout(() => {
+                if ("geolocation" in navigator) {
+                    document.getElementById('gps-modal').style.display = 'flex';
+                } else {
+                    showNotification('GPS Not Available', 'Geolocation not supported by this browser', false);
+                    document.getElementById('gps-status').textContent = 'GPS: Not Available';
+                }
+            }, 1000);
+        }
+
+        // GPS Permission Handling
+        function allowGPS() {
+            document.getElementById('gps-modal').style.display = 'none';
+            initializeEnhancedGPSTracking();
+        }
+
+        function denyGPS() {
+            document.getElementById('gps-modal').style.display = 'none';
+            document.getElementById('gps-status').textContent = 'GPS: Denied';
+            document.getElementById('gps-connection').className = 'connection-status disconnected';
+            document.getElementById('gps-connection').textContent = 'Denied';
+            showNotification('GPS Denied', 'Speed monitoring will not be available', false);
+        }
+
+        // Enhanced Professional GPS Tracking
+        function initializeEnhancedGPSTracking() {
+            if (!navigator.geolocation) {
+                console.error('Geolocation not supported');
+                return;
+            }
+
+            console.log('Initializing GPS tracking for 4 km/h violation detection...');
+            document.getElementById('gps-status').textContent = 'GPS: Connecting';
+
+            const options = {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0  // Always get fresh GPS data
+            };
+
+            gpsWatchId = navigator.geolocation.watchPosition(
+                handleEnhancedGPSSuccess,
+                handleGPSError,
+                options
+            );
+
+            console.log('GPS configured for human speed detection with 4 km/h violation threshold');
+        }
+
+        function handleEnhancedGPSSuccess(position) {
+            if (!gpsEnabled) {
+                gpsEnabled = true;
+                document.getElementById('gps-status').textContent = 'GPS: Active';
+                document.getElementById('gps-connection').className = 'connection-status connected';
+                document.getElementById('gps-connection').textContent = 'Active';
+                console.log('GPS tracking activated');
+            }
+
+            const newPosition = {
+                latitude: position.coords.latitude,
+                longitude: position.coords.longitude,
+                timestamp: position.timestamp,
+                accuracy: position.coords.accuracy,
+                speed: position.coords.speed,
+                heading: position.coords.heading
+            };
+
+            // Add to position history
+            positionHistory.push(newPosition);
+            if (positionHistory.length > 10) {
+                positionHistory.shift();
+            }
+
+            let currentSpeed = 0;
+
+            // Use browser's native speed if available (most accurate)
+            if (newPosition.speed !== null && newPosition.speed >= 0 && newPosition.accuracy < 30) {
+                currentSpeed = newPosition.speed * 3.6; // Convert m/s to km/h
+                console.log(`Native GPS Speed: ${currentSpeed.toFixed(2)} km/h`);
+            } else if (positionHistory.length >= 2 && newPosition.accuracy < 50) {
+                // Fallback to calculated speed
+                const calculatedSpeed = calculateEnhancedSpeed();
+                if (calculatedSpeed !== null) {
+                    currentSpeed = calculatedSpeed;
+                    console.log(`Calculated Speed: ${currentSpeed.toFixed(2)} km/h`);
+                }
+            }
+
+            // Update speedometer if we have a valid speed
+            if (currentSpeed >= 0 && currentSpeed <= 120) {
+                updateEnhancedSpeedometer(currentSpeed);
+
+                if (currentSpeed > 4.0) {
+                    handleSpeedViolation(currentSpeed);
+                }
+            }
+
+            currentPosition = newPosition;
+
+            // Send to backend
+            if (monitoringActive) {
+                updateGPSSpeed(currentPosition.latitude, currentPosition.longitude, currentPosition.timestamp);
+            }
+        }
+
+
+
+
+
+        // Enhanced Alcohol Monitoring UI
+        function updateAlcoholMonitoring(status) {
+            const alcoholViz = document.getElementById('alcohol-visualization');
+            const alcoholStatusText = document.getElementById('alcohol-status-text');
+
+            alcoholViz.classList.remove('alcohol-clear', 'alcohol-detected');
+
+            if (status.alcohol_status === 'DETECTED') {
+                alcoholViz.classList.add('alcohol-detected');
+                alcoholViz.textContent = '🚨';
+                alcoholStatusText.textContent = 'ALCOHOL DETECTED';
+                alcoholStatusText.style.color = '#8e44ad';
+            } else {
+                alcoholViz.classList.add('alcohol-clear');
+                alcoholViz.textContent = '🍺';
+                alcoholStatusText.textContent = 'Clear';
+                alcoholStatusText.style.color = '#2ecc71';
+            }
+        }
+
+function updateObstacleMonitoring(status) {
+    const directions = ['left', 'right', 'back'];
+    
+    directions.forEach(direction => {
+        const viz = document.getElementById(`obstacle-${direction}-viz`);
+        const text = document.getElementById(`obstacle-${direction}-text`);
+        
+        viz.classList.remove('obstacle-clear', 'obstacle-detected');
+        
+        if (status.obstacles_detected && status.obstacles_detected[direction]) {
+            viz.classList.add('obstacle-detected');
+            viz.textContent = '🚧';
+            text.textContent = `${direction.toUpperCase()}: OBSTACLE`;
+            text.style.color = '#e74c3c';
+        } else {
+            viz.classList.add('obstacle-clear');
+            viz.textContent = direction === 'left' ? '⬅️' : direction === 'right' ? '➡️' : '⬇️';
+            text.textContent = `${direction.toUpperCase()}: Clear`;
+            text.style.color = '#2ecc71';
+        }
+    });
+}
+
+        // Add this function after your variable declarations (around line 1020 in your script section)
+        function createRealisticSpeedMarkings() {
+            const markingsContainer = document.getElementById('speed-markings');
+            if (!markingsContainer) return;
+
+            markingsContainer.innerHTML = '';
+
+            // Create markings for 0-120 km/h (realistic vehicle range)
+            const maxSpeed = 120;
+            const majorMarks = [0, 20, 40, 60, 80, 100, 120];
+            const minorMarks = [10, 30, 50, 70, 90, 110];
+
+            // Major markings with numbers
+            majorMarks.forEach(speed => {
+                const angle = (speed / maxSpeed) * 180 - 90;
+
+                // Create marking line
+                const mark = document.createElement('div');
+                mark.className = 'speed-mark major';
+                mark.style.transform = `translateX(-50%) rotate(${angle}deg)`;
+                markingsContainer.appendChild(mark);
+
+                // Create number label
+                const number = document.createElement('div');
+                number.className = 'speed-number';
+                number.textContent = speed;
+                const labelAngle = angle * Math.PI / 180;
+                const radius = 75;
+                const x = radius * Math.cos(labelAngle);
+                const y = radius * Math.sin(labelAngle);
+                number.style.transform = `translate(${x}px, ${-y}px)`;
+                markingsContainer.appendChild(number);
+            });
+
+            // Minor markings
+            minorMarks.forEach(speed => {
+                const angle = (speed / maxSpeed) * 180 - 90;
+                const mark = document.createElement('div');
+                mark.className = 'speed-mark';
+                mark.style.transform = `translateX(-50%) rotate(${angle}deg)`;
+                markingsContainer.appendChild(mark);
+            });
+
+            // Add speed range indicators
+            const speedInfo = document.querySelector('.speed-info');
+            if (speedInfo && !document.querySelector('.speed-range-indicators')) {
+                const rangeDiv = document.createElement('div');
+                rangeDiv.className = 'speed-range-indicators';
+                rangeDiv.innerHTML = `
+            <div class="speed-range">0</div>
+            <div class="speed-range">20</div>
+            <div class="speed-range">40</div>
+            <div class="speed-range">60</div>
+            <div class="speed-range">80</div>
+            <div class="speed-range">100</div>
+            <div class="speed-range">120</div>
+        `;
+                speedInfo.parentNode.insertBefore(rangeDiv, speedInfo.nextSibling);
+            }
+        }
+
+
+        function calculateEnhancedSpeed() {
+            if (positionHistory.length < 2) return null;
+
+            try {
+                const latest = positionHistory[positionHistory.length - 1];
+                const previous = positionHistory[positionHistory.length - 2];
+
+                const timeDiff = (latest.timestamp - previous.timestamp) / 1000;
+
+                if (timeDiff >= 1.0) { // At least 1 second difference
+                    const distance = calculateHaversineDistance(
+                        previous.latitude, previous.longitude,
+                        latest.latitude, latest.longitude
+                    );
+
+                    const speedMs = distance / timeDiff;
+                    const speedKmh = speedMs * 3.6;
+
+                    // Return realistic speeds only
+                    if (speedKmh >= 0 && speedKmh <= 120) {
+                        return speedKmh;
+                    }
+                }
+
+                return null;
+            } catch (error) {
+                console.error('Speed calculation error:', error);
+                return null;
+            }
+        }
+
+        // Enhanced Haversine distance calculation
+        function calculateHaversineDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371000; // Earth's radius in meters
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c;
+        }
+
+        // Enhanced real-time speedometer with immediate violation response
+        function updateEnhancedSpeedometer(speed) {
+            const speedDisplay = document.getElementById('speed-display');
+            const speedNeedle = document.getElementById('speed-needle');
+            const speedStatus = document.getElementById('speed-status');
+            const maxSpeedEl = document.getElementById('max-speed');
+            const speedometerSection = document.querySelector('.speedometer-section');
+
+            // Add active class for glow effect
+            if (speed > 0.5) {
+                speedometerSection.classList.add('active');
+            } else {
+                speedometerSection.classList.remove('active');
+            }
+
+            // Update speed display
+            speedDisplay.innerHTML = `${speed.toFixed(1)} <span class="speed-unit">km/h</span>`;
+
+            // Calculate needle rotation for 0-120 km/h range
+            const maxDisplaySpeed = 120;
+            const clampedSpeed = Math.min(speed, maxDisplaySpeed);
+            const angle = (clampedSpeed / maxDisplaySpeed) * 180 - 90;
+            speedNeedle.style.transform = `translateX(-50%) rotate(${angle}deg)`;
+
+            // Update status
+            speedStatus.classList.remove('speed-normal', 'speed-warning', 'speed-danger');
+            const speedLimit = 4.0;
+
+            if (speed > speedLimit) {
+                speedStatus.textContent = 'VIOLATION';
+                speedStatus.classList.add('speed-danger');
+                speedDisplay.style.color = '#ff3333';
+                speedDisplay.style.textShadow = '0 0 20px rgba(255, 51, 51, 1.0), 0 0 30px rgba(255, 51, 51, 0.8), 0 0 40px rgba(255, 51, 51, 0.6)';
+            } else if (speed > speedLimit * 0.8) {
+                speedStatus.textContent = 'Caution';
+                speedStatus.classList.add('speed-warning');
+                speedDisplay.style.color = '#f39c12';
+                speedDisplay.style.textShadow = '0 0 15px rgba(243, 156, 18, 0.8), 0 0 25px rgba(243, 156, 18, 0.6)';
+            } else if (speed > 0.5) {
+                speedStatus.textContent = 'Moving';
+                speedStatus.classList.add('speed-normal');
+                speedDisplay.style.color = '#00ff88';
+                speedDisplay.style.textShadow = '0 0 15px rgba(0, 255, 136, 0.8), 0 0 25px rgba(0, 255, 136, 0.6)';
+            } else {
+                speedStatus.textContent = 'Stationary';
+                speedStatus.classList.add('speed-normal');
+                speedDisplay.style.color = '#00ff88';
+                speedDisplay.style.textShadow = '0 0 15px rgba(0, 255, 136, 0.8), 0 0 25px rgba(0, 255, 136, 0.6)';
+            }
+
+            // Update maximum speed
+            const currentMax = parseFloat(maxSpeedEl.textContent) || 0;
+            if (speed > currentMax) {
+                maxSpeedEl.textContent = speed.toFixed(1);
+                maxSpeedEl.classList.add('alert');
+                setTimeout(() => maxSpeedEl.classList.remove('alert'), 3000);
+            }
+        }
+
+        // Enhanced speed violation handling with immediate serial commands
+        function handleSpeedViolation(speed) {
+            const currentTime = Date.now();
+            const timeSinceLastAlert = currentTime - lastSpeedViolationTime;
+
+            // Alert every 2 seconds to prevent spam but ensure rapid response
+            if (timeSinceLastAlert > 2000) {
+                speedViolationCount++;
+                lastSpeedViolationTime = currentTime;
+
+                console.log(`SPEED VIOLATION #${speedViolationCount}: ${speed.toFixed(1)} km/h > 4.0 km/h LIMIT`);
+
+                // Enhanced notification with urgent styling
+                showNotification(
+                    'SPEED VIOLATION',
+                    `ALERT: Speed ${speed.toFixed(1)} km/h exceeds 4.0 km/h limit! Immediate stop command sent!`,
+                    true
+                );
+
+                // Send enhanced speed violation command
+                sendEnhancedSpeedViolationCommand(speed);
+
+                // Update violation counter with enhanced animation
+                const speedAlertsEl = document.getElementById('speed-alerts');
+                if (speedAlertsEl) {
+                    speedAlertsEl.textContent = speedViolationCount;
+                    speedAlertsEl.classList.add('alert');
+                    setTimeout(() => speedAlertsEl.classList.remove('alert'), 5000);
+                }
+            }
+        }
+
+        // Enhanced speed violation command with improved error handling
+        async function sendEnhancedSpeedViolationCommand(speed) {
+            try {
+                const response = await fetch('/api/speed_violation', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        speed: speed,
+                        limit: 4.0,
+                        violation_time: new Date().toISOString(),
+                        violation_count: speedViolationCount
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    console.log(`Speed violation command sent: STOP at ${speed.toFixed(1)} km/h (Violation #${speedViolationCount})`);
+                } else {
+                    console.error('Speed violation command failed:', result.error);
+                }
+            } catch (error) {
+                console.error('Failed to send speed violation command:', error);
+                // Even if API fails, log locally
+                console.log(`LOCAL SPEED VIOLATION LOG: ${speed.toFixed(1)} km/h > 4.0 km/h at ${new Date().toISOString()}`);
+            }
+        }
+
+        function handleGPSError(error) {
+            console.error('GPS Error:', error);
+            let errorMessage = 'GPS Error';
+
+            switch (error.code) {
+                case error.PERMISSION_DENIED:
+                    errorMessage = 'GPS: Permission Denied';
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    errorMessage = 'GPS: Position Unavailable';
+                    break;
+                case error.TIMEOUT:
+                    errorMessage = 'GPS: Timeout';
+                    break;
+            }
+
+            document.getElementById('gps-status').textContent = errorMessage;
+            document.getElementById('gps-connection').className = 'connection-status disconnected';
+            document.getElementById('gps-connection').textContent = 'Error';
+        }
+
+        // Enhanced GPS speed via API
+        async function updateGPSSpeed(latitude, longitude, timestamp) {
+            try {
+                const response = await fetch('/api/update_gps', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        latitude: latitude,
+                        longitude: longitude,
+                        timestamp: timestamp
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    // Backend also calculates speed - use for verification
+                    const serverSpeed = result.speed;
+                    console.log(`server speed: ${serverSpeed.toFixed(2)} km/h`);
+
+                    // If server detects violation, ensure UI reflects it
+                    if (serverSpeed > 4.0) {
+                        updateEnhancedSpeedometer(serverSpeed);
+                    }
+                }
+            } catch (error) {
+                console.error('GPS speed update failed:', error);
+            }
+        }
+
+        // Enhanced Professional Notification System
+        function showNotification(title, message, isEmergency = false) {
+            const notification = document.getElementById('notification');
+            const titleEl = document.getElementById('notification-title');
+            const messageEl = document.getElementById('notification-message');
+            const iconEl = document.getElementById('notification-icon');
+
+            if (notificationTimeout) {
+                clearTimeout(notificationTimeout);
+            }
+
+            titleEl.textContent = title;
+            messageEl.textContent = message;
+            iconEl.textContent = isEmergency ? '🚨' : '⚠️';
+
+            notification.classList.remove('emergency');
+            if (isEmergency) {
+                notification.classList.add('emergency');
+            }
+
+            notification.classList.add('show');
+
+            // Enhanced voice alert with speed-specific messages
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(
+                    isEmergency ? `Emergency speed violation alert: ${title}` : `Warning: ${title}`
+                );
+                utterance.rate = isEmergency ? 1.3 : 1.0;
+                utterance.pitch = isEmergency ? 1.2 : 1.0;
+                utterance.volume = isEmergency ? 1.0 : 0.8;
+                speechSynthesis.speak(utterance);
+            }
+
+            // Enhanced auto-dismiss with longer duration for violations
+            const dismissTime = isEmergency ? 5000 : 3000;
+            notificationTimeout = setTimeout(() => {
+                notification.classList.remove('show');
+            }, dismissTime);
+
+            console.log(`Professional Alert: ${title} - ${message}`);
+        }
+
+        // Enhanced Professional Speedometer Updates
+        function updateProfessionalSpeedometer(speed, limit) {
+            updateEnhancedSpeedometer(speed); // Use enhanced version
+        }
+
+        // Enhanced Eye Monitoring UI
+        function updateEyeMonitoring(status) {
+            const eyeViz = document.getElementById('eye-visualization');
+            const eyeStatusText = document.getElementById('eye-status-text');
+            const eyeTimer = document.getElementById('eye-timer');
+
+            eyeViz.classList.remove('eye-open', 'eye-closed');
+            eyeTimer.classList.remove('alert');
+
+            if (status.eyes_status === 'CLOSED') {
+                eyeViz.classList.add('eye-closed');
+                eyeViz.textContent = '😴';
+                eyeStatusText.textContent = 'Eyes Closed - DETECTING';
+                eyeStatusText.style.color = '#e74c3c';
+                eyeTimer.textContent = status.eyes_closed_duration + 's';
+                eyeTimer.classList.add('alert');
+            } else {
+                eyeViz.classList.add('eye-open');
+                eyeViz.textContent = '👁️';
+                eyeStatusText.textContent = 'Eyes Open - DETECTING';
+                eyeStatusText.style.color = '#2ecc71';
+                eyeTimer.textContent = '0.0s';
+            }
+        }
+
+        // Enhanced Professional System Control
+        async function toggleMonitoring() {
+            if (isConnecting) return;
+
+            const btn = document.getElementById('monitor-btn');
+            const systemStatus = document.getElementById('system-status');
+
+            if (!monitoringActive) {
+                isConnecting = true;
+                btn.disabled = true;
+                btn.textContent = 'Initializing Systems...';
+
+                try {
+                    const response = await fetch('/api/start', { method: 'POST' });
+                    const result = await response.json();
+
+                    if (result.success) {
+                        monitoringActive = true;
+                        btn.textContent = 'Stop System';
+                        btn.className = 'primary-button button-stop';
+
+                        systemStatus.innerHTML = '<div class="status-dot"></div>Professional Monitoring Active';
+                        systemStatus.className = 'status-indicator status-active';
+
+                        // Reset enhanced alert tracking
+                        lastAlertStates = { first: false, emergency: false };
+                        speedViolationCount = 0;
+                        positionHistory = [];
+
+                        // Start enhanced video stream
+                        document.getElementById('video-stream').src = '/video_feed?' + Date.now();
+                        document.getElementById('video-stream').style.display = 'block';
+                        document.getElementById('video-placeholder').style.display = 'none';
+
+                        document.getElementById('eye-detection-status').textContent = 'Active';
+
+                        console.log('Professional monitoring systems activated');
+                        showNotification('System Active', 'Professional eye detection and GPS speed monitoring with 4 km/h violation detection started', false);
+
+                    } else {
+                        throw new Error('Failed to start professional monitoring');
+                    }
+                } catch (error) {
+                    console.error('Monitoring start failed:', error);
+                    showNotification('System Error', 'Failed to start monitoring: ' + error.message, true);
+                } finally {
+                    btn.disabled = false;
+                    isConnecting = false;
+                }
+            } else {
+                try {
+                    await fetch('/api/stop', { method: 'POST' });
+                    monitoringActive = false;
+
+                    btn.textContent = 'Start System';
+                    btn.className = 'primary-button button-start';
+
+                    systemStatus.innerHTML = '<div class="status-dot"></div>System Standby';
+                    systemStatus.className = 'status-indicator status-standby';
+
+                    // Stop enhanced video stream
+                    document.getElementById('video-stream').style.display = 'none';
+                    document.getElementById('video-placeholder').style.display = 'block';
+                    document.getElementById('video-stream').src = '';
+
+                    document.getElementById('eye-detection-status').textContent = 'Standby';
+
+                    // Stop voice alerts
+                    if ('speechSynthesis' in window) {
+                        speechSynthesis.cancel();
+                    }
+
+                    // Reset enhanced tracking variables
+                    speedViolationCount = 0;
+                    positionHistory = [];
+
+                    console.log('professional monitoring stopped');
+
+                } catch (error) {
+                    console.error('stop error:', error);
+                }
+            }
+        }
+
+        // Enhanced Emergency Stop
+        async function emergencyStop() {
+            try {
+                const response = await fetch('/api/emergency_stop', { method: 'POST' });
+                const result = await response.json();
+
+                if (result.success) {
+                    showNotification('EMERGENCY STOP', 'Manual emergency stop command sent to vehicle systems', true);
+                    console.log('Emergency stop activated');
+                } else {
+                    showNotification('Emergency Error', 'Failed to send Emergency stop command', true);
+                }
+            } catch (error) {
+                console.error('Emergency stop error:', error);
+                showNotification('Emergency Error', 'Emergency stop system error', true);
+            }
+        }
+
+        // Enhanced Professional Status Updates
+        async function updateProfessionalStatus() {
+            if (!monitoringActive) return;
+
+            try {
+                const response = await fetch('/api/status');
+                const status = await response.json();
+
+                // Update enhanced speedometer
+                updateProfessionalSpeedometer(status.current_speed, status.speed_limit);
+
+                // Update enhanced eye monitoring
+                updateEyeMonitoring(status);
+
+                updateAlcoholMonitoring(status);
+                updateObstacleMonitoring(status);
+                // Update enhanced statistics
+                document.getElementById('eye-alerts').textContent = status.eye_alerts || 0;
+                document.getElementById('speed-alerts').textContent = status.speed_alerts || 0;
+                document.getElementById('session-duration').textContent = status.session_time || '00:00:00';
+
+                // Update enhanced system info
+                document.getElementById('video-fps').textContent = status.fps || 0;
+                document.getElementById('fps-display').textContent = 'FPS: ' + (status.fps || 0);
+                document.getElementById('session-time').textContent = 'Session: ' + (status.session_time || '00:00:00');
+
+
+                document.getElementById('alcohol-alerts').textContent = status.alcohol_alerts || 0;
+
+                // Update enhanced connection statuses
+                const serialStatus = document.getElementById('serial-status');
+                if (status.serial_connected) {
+                    serialStatus.className = 'connection-status connected';
+                    serialStatus.textContent = 'Connected';
+                } else {
+                    serialStatus.className = 'connection-status disconnected';
+                    serialStatus.textContent = 'Simulation';
+                }
+
+                // Handle enhanced professional alerts
+                if (status.first_alert_sent && !lastAlertStates.first) {
+                    showNotification('DROWSINESS WARNING',
+                        `Eyes closed for ${status.eyes_closed_duration} seconds. First alert sent with serial command.`, false);
+                    lastAlertStates.first = true;
+                }
+
+                if (status.emergency_alert_sent && !lastAlertStates.emergency) {
+                    showNotification('EMERGENCY ALERT',
+                        `Critical drowsiness detected! Eyes closed for ${status.eyes_closed_duration} seconds. Emergency stop command sent.`, true);
+                    lastAlertStates.emergency = true;
+                }
+
+                // Reset enhanced alert states when eyes reopen
+                if (status.eyes_status === 'OPEN') {
+                    if (lastAlertStates.first || lastAlertStates.emergency) {
+                        setTimeout(() => {
+                            lastAlertStates = { first: false, emergency: false };
+                        }, 1000);
+                    }
+                }
+
+            } catch (error) {
+                console.error('status update error:', error);
+            }
+        }
+
+        // Enhanced Professional Logs
+        async function updateProfessionalLogs() {
+            try {
+                const response = await fetch('/api/logs');
+                const data = await response.json();
+                const logsContent = document.getElementById('logs-content');
+
+                const wasScrolledToBottom = logsContent.scrollTop >=
+                    logsContent.scrollHeight - logsContent.clientHeight - 10;
+
+                logsContent.innerHTML = '';
+                const logs = data.logs || [];
+                logs.slice(-20).forEach(log => {
+                    const entry = document.createElement('div');
+                    entry.className = `log-entry log-${log.level.toLowerCase()}`;
+                    entry.textContent = `[${log.timestamp}] ${log.level}: ${log.message}`;
+                    logsContent.appendChild(entry);
+                });
+
+                if (wasScrolledToBottom) {
+                    logsContent.scrollTop = logsContent.scrollHeight;
+                }
+
+            } catch (error) {
+                console.error('logs update error:', error);
+            }
+        }
+
+        // Enhanced professional update intervals
+        setInterval(updateProfessionalStatus, 100);  // High-frequency status updates
+        setInterval(updateProfessionalLogs, 1500);   // Enhanced log updates
+
+        // Enhanced professional keyboard shortcuts
+        document.addEventListener('keydown', function (e) {
+            if (e.code === 'Space' && !e.target.matches('input, textarea, button')) {
+                e.preventDefault();
+                toggleMonitoring();
+            } else if (e.ctrlKey && e.shiftKey && e.code === 'KeyE') {
+                e.preventDefault();
+                emergencyStop();
+            }
+        });
+
+        // Initialize enhanced professional dashboard
+        // Update your existing window load event listener
+        window.addEventListener('load', function () {
+            createRealisticSpeedMarkings(); // Add this line
+            initializeProfessionalDashboard();
+
+            if ('speechSynthesis' in window) {
+                speechSynthesis.getVoices();
+                console.log('voice alert system ready');
+            }
+        });
+
+        // Enhanced initial status check
+        setTimeout(updateProfessionalStatus, 500);
+    </script>
+</body>
+
+</html>

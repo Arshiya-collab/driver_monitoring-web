@@ -1,0 +1,11 @@
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyd
+*.dll
+*.exe
+*.zip
+.idea/
+.vscode/
+node_modules/
